@@ -2119,7 +2119,7 @@ async function renderPublicSite(root) {
           <p class="pr">${x.rate ? `<i>${esc(x.rate)}%</i>` : ""}${esc(won2(x.cpn))}</p>
         </a>`;
     cpOverlay("cl" + key, o.title || "모아보기", `
-      <div class="cpz-hero">${o.hero ? `<b>${esc(o.hero)}</b>` : ""}<p>${esc(o.sub || o.title || "")}</p>${o.at ? `<small>${esc(o.at)} 쿠폰 적용가 기준 · 가격은 바뀔 수 있어요</small>` : ""}</div>
+      <div class="cpz-hero">${o.hero ? `<b>${esc(o.hero)}</b>` : ""}<p>${esc(o.sub || o.title || "")}</p><small>쿠폰 적용가 기준</small></div>
       <a class="col-home col-home-top" href="/" onclick="try{history.replaceState(null,'',location.pathname);}catch(e){}">MD STUDIO 전체 보기 <span aria-hidden="true">→</span></a>
       ${(o.secs || []).length ? o.secs.map((sc) => { const L2 = o.items.filter((x) => x.s === sc.k && curl(x.link)); return L2.length ? `<div class="ep-brand-row"><p class="ep-brand-name" style="margin:0 16px 4px">${esc(sc.t)} <small style="color:#999;font-weight:700">${L2.length}</small></p>${sc.d ? `<p class="ep-note" style="margin:0 16px 10px;text-align:left">${esc(sc.d)}</p>` : ""}<div class="spz-grid">${L2.map(card).join("")}</div></div>` : ""; }).join("") : `<div class="spz-grid">${o.items.filter((x) => curl(x.link)).map(card).join("")}</div>`}
       <a class="col-home" href="/" onclick="try{history.replaceState(null,'',location.pathname);}catch(e){}">MD STUDIO 전체 둘러보기 <span aria-hidden="true">→</span></a>
