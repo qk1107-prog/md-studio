@@ -2562,6 +2562,7 @@ async function renderPublicSite(root) {
       </div>
       <hr class="head-divider">
     </header>
+    ${LF_HTML}
     ${QNA_ON ? `
     <div class="qna-top" id="qna-top">
       <button type="button" class="qna-top-btn" id="qna-top-btn" aria-expanded="false" aria-controls="qna-top-body">
@@ -2571,7 +2572,6 @@ async function renderPublicSite(root) {
       <div class="qna-top-body" id="qna-top-body"><div class="qna-top-in"><div class="qna-wrap"><input class="qna-q" type="search" placeholder="질문 검색 (예: 숏패딩, 데님, 키작)" aria-label="질문 검색"><div class="sp-chips qna-cat"></div><div class="qna-list"><p class="rec-loading">불러오는 중…</p></div></div></div></div>
     </div>` : ""}
 
-    ${LF_HTML}
     ${BF_ON ? `<div class="bf-mini"><button type="button" id="bf-mini"><span class="l"><b>🔥 무진장 블프</b>쿠폰·특가·꿀템 한 번에 정리</span><span class="r"><span id="bf-mini-cd"></span> →</span></button></div>` : ""}
 
     <div class="collab-section">
@@ -4540,6 +4540,12 @@ renderPublicSite(ROOT_EL);
 #app-root #r1-page .r1-sticky{margin:0 0 6px;padding-top:10px}
 #app-root #r1-page .r1-hero{padding-top:6px}
 #app-root #r1-page .r1-hero .ep-hero-title{font-size:20px}
+/* 롱폼 NEW 카드: 빨간 선이 테두리를 따라 도는 효과 */
+@property --lfa { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+#app-root .lf-card:has(.fresh-tag){position:relative;border-color:transparent!important;box-shadow:none!important;background:linear-gradient(#fff,#fff) padding-box,conic-gradient(from var(--lfa),#ff3d3f 0deg,#ff3d3f 60deg,#e4dfd6 90deg,#e4dfd6 270deg,#ff3d3f 300deg) border-box;border:2px solid transparent!important;animation:lfSpin 2.4s linear infinite}
+@keyframes lfSpin{to{--lfa:360deg}}
+@media (prefers-reduced-motion: reduce){#app-root .lf-card:has(.fresh-tag){animation:none}}
+#app-root header + .lf-bar{margin-top:10px}
 </style>
 <script>
 // ---------- 블프 위시리스트 팝업 (들어올 때마다, 바로 닫을 수 있음) ----------
