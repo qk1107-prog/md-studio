@@ -1448,7 +1448,8 @@ async function renderPublicSite(root) {
   // 제목이 [준비]로 시작하는 편은 숨김(준비) 상태 — 미리보기(?awards=1 · ?mock)에서만 보임
   try { const pv = /[?&](awards=1|mock)/.test(location.search); if (Array.isArray(EPISODES)) EPISODES = EPISODES.filter((e) => pv || !/^\s*\[준비\]/.test(e.title || "")); } catch (e) {}
   // 편마다 섹션 이름 바꾸기: pick_comment 가 "@labels:MA-1,M65,N3B,레더,루키" 면 국밥·힙함·남친룩·옷쟁이·루키 자리를 그 이름으로
-  try { (EPISODES || []).forEach((e) => { const n = String(e.pick_comment || "").match(/^@note:([\s\S]+)$/); if (n) { window.__EPNOTE = window.__EPNOTE || {}; window.__EPNOTE[e.id] = n[1].trim(); e.pick_comment = ""; } }); } catch (e) {}
+  // pick_comment 에 "@series:아우터 스토리" / "@note:안내문구" 줄이 있으면 떼어서 시리즈 표시·작은 안내로 씀 (DB 시리즈 칸은 가성비/가심비만 허용)
+  try { (EPISODES || []).forEach((e) => { const pc = String(e.pick_comment || ""); if (!/^@(note|series):/m.test(pc)) return; const rest = []; pc.split("\n").forEach((ln) => { const m = ln.match(/^@(note|series):(.*)$/); if (!m) { rest.push(ln); return; } if (m[1] === "series" && m[2].trim()) e.series = m[2].trim(); if (m[1] === "note" && m[2].trim()) { window.__EPNOTE = window.__EPNOTE || {}; window.__EPNOTE[e.id] = m[2].trim(); } }); e.pick_comment = rest.join("\n").trim(); }); } catch (e) {}
   try { (EPISODES || []).forEach((e) => { const m = String(e.pick_comment || "").match(/^@labels:(.+)$/); if (m) { window.__EPMAP = window.__EPMAP || {}; window.__EPMAP[e.id] = m[1].split(",").map((x) => x.trim()); e.pick_comment = ""; } }); } catch (e) {}
   try { mdGate(ADMIN && ADMIN.gate); } catch (e) {}
   // 데이터를 못 불러오면(서버 점검·한도 등) 빈 화면 대신 재정비 대기 화면 · ?maint=1 미리보기
