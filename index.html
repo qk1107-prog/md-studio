@@ -2565,7 +2565,7 @@ async function renderPublicSite(root) {
     ${QNA_ON ? `
     <div class="qna-top" id="qna-top">
       <button type="button" class="qna-top-btn" id="qna-top-btn" aria-expanded="false" aria-controls="qna-top-body">
-        <span class="qna-top-l"><b><em class="qna-spark">✨</em> 블프 팔로워 무물 게시판 OPEN</b><span class="fresh-tag"><i></i>NEW</span></span>
+        <span class="qna-top-l"><b><em class="fresh-tag"><i></i>NEW</em>블프 팔로워 무물 게시판 OPEN</b></span>
         <span class="qna-top-r"><span id="qna-top-lab">전체보기</span><i>⌄</i></span>
       </button>
       <div class="qna-top-body" id="qna-top-body"><div class="qna-top-in"><div class="qna-wrap"><input class="qna-q" type="search" placeholder="질문 검색 (예: 숏패딩, 데님, 키작)" aria-label="질문 검색"><div class="sp-chips qna-cat"></div><div class="qna-list"><p class="rec-loading">불러오는 중…</p></div></div></div></div>
@@ -4492,6 +4492,7 @@ renderPublicSite(ROOT_EL);
 #app-root .fresh-tag i{width:5px;height:5px;background:#ff3d3f;animation:freshPulse 1.6s ease-in-out infinite}
 #app-root .lf-tx b .fresh-tag{margin:0 3px 0 0;font-size:8.5px;padding:1px 5px 1px 4px}
 #app-root .lf-card:has(.fresh-tag){border-color:#141312;box-shadow:0 0 0 1px #141312, 0 6px 18px -8px rgba(228,255,26,.9)}
+#app-root .qna-top-l b .fresh-tag{margin:0 6px 0 0;vertical-align:2px;font-size:9px}
 </style>
 <script>
 // ---------- 블프 위시리스트 팝업 (들어올 때마다, 바로 닫을 수 있음) ----------
