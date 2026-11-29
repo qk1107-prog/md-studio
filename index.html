@@ -3119,7 +3119,7 @@ async function renderPublicSite(root) {
       const ek = kp(endT);
       const TL = { beauty: "💄 뷰티", acc: "🧣 잡화", outer: "🧥 아우터", kicks: "👟 신발", top: "👕 상의", bottom: "👖 하의" };
       const r = rows[rdSel];
-      box.innerHTML = `<div class="hotz-head"><p class="hotz-title">💄 뷰티·잡화데이 <em>꿀템</em></p><small>광만두가 실제로 사용 중인 제품 포함</small><button type="button" class="sec-all" data-rdall="${rdSel}">전체보기 →</button></div><div class="hotz-bar"><i></i></div>
+      box.innerHTML = `<div class="hotz-head"><p class="hotz-title">💄 뷰티·잡화 <em>꿀템</em></p><small>광만두가 실제로 사용 중인 제품 포함</small><button type="button" class="sec-all" data-rdall="${rdSel}">전체보기 →</button></div><div class="hotz-bar"><i></i></div>
         <div class="opz-tabs">${rows.map((x, i) => `<button type="button" data-rdsel="${i}" class="${i === rdSel ? "on" : ""}">${TL[x.k] || esc(x.label)}<i>${x.list.length}</i></button>`).join("")}</div>
         <div class="bf-grid">${r.list.slice(0, 12).map((p) => itemCard(p, 0)).join("")}</div>`;
     }
