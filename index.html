@@ -3207,6 +3207,20 @@ async function renderPublicSite(root) {
       if (!box.parentNode) tab.prepend(box);
       if (/^#(dz|hot|haru)$/.test(location.hash) && !window.__dzGo) { window.__dzGo = 1; setTimeout(() => box.scrollIntoView({ behavior: "smooth", block: "start" }), 400); }
     }
+    // ---------- 블프 스토리 추천 꿀템 (인스타 하이라이트 무진장 블프 1·2) ----------
+    let STZ_SEL = 0;
+    function renderStory() {
+      const S = BFD.story || {}; const tab = root.querySelector("#tab-bf"); if (!tab) return;
+      const on = S.on || /[?&]awards=1/.test(location.search);
+      const G = (S.cats || []).filter((g) => (g.items || []).length);
+      let box = root.querySelector("#stz");
+      if (!on || !G.length) { if (box) box.remove(); return; }
+      if (!box) { box = document.createElement("section"); box.id = "stz"; box.className = "hotz fnz stz"; box.addEventListener("click", (e) => { const b = e.target.closest("[data-st]"); if (b) { STZ_SEL = Number(b.dataset.st); renderStory(); } }); tab.prepend(box); }
+      const sel = Math.min(STZ_SEL, G.length - 1);
+      box.innerHTML = `<div class="hotz-head"><p class="hotz-title">📲 블프 스토리 <em class="plz-em">추천 꿀템</em></p><small>블프 동안 인스타 스토리로 추천한 제품이에요</small></div><div class="hotz-bar"><i></i></div>
+        <div class="opz-tabs">${G.map((g, i) => `<button type="button" data-st="${i}" class="${i === sel ? "on" : ""}">${esc(g.cat)}<i>${g.items.length}</i></button>`).join("")}</div>
+        <div class="bf-grid">${G[sel].items.map((p) => itemCard(Object.assign({}, p, { tag: discPct(p) ? "-" + discPct(p) + "%" : "" }), 0)).join("")}</div>`;
+    }
     const FN_SEL = { sold: 0, pop: 0 };
     function renderFinal() {
       const F = BFD.final || {}; const tab = root.querySelector("#tab-bf"); if (!tab) return;
@@ -3298,10 +3312,10 @@ async function renderPublicSite(root) {
       // 블프 칸이 다시 그려지면 새로 생긴 것만 남기고 예전에 옮겨둔 건 지움
       const one = (sel) => { const L = [...root.querySelectorAll("#tab-bf " + sel)]; if (L.length < 2) return L[0] || null; const z = L.find((x) => x.closest(".bf-zone")) || L[L.length - 1]; L.forEach((x) => { if (x !== z) x.remove(); }); return z; };
       const lvTop = (() => { try { const nw = nowFn(); return kp(nw).h >= 18 && !!q("#lvz"); } catch (e) { return false; } })();
-      [q("#dz"), q("section.aw"), q("#cpz"), q("#fnz-sold"), q("#fnz-pop"), q("#rdz"), q("#opz"), one("#bf-mycart"), one("#bf-pad"), q("#tsz"), q("#lvz"), one(".bf-alerts"), one("#bf-best")].forEach((el) => {
+      [q("#dz"), q("section.aw"), q("#cpz"), q("#fnz-sold"), q("#fnz-pop"), q("#stz"), q("#rdz"), q("#opz"), one("#bf-mycart"), one("#bf-pad"), q("#tsz"), q("#lvz"), one(".bf-alerts"), one("#bf-best")].forEach((el) => {
         if (!el) return;
         // 원래 블프 칸 안에서 클릭을 받던 칸은 옮긴 뒤에도 클릭되게
-        if (window.__bfZoneClick && !el.__bound && el.id !== "opz" && el.id !== "lvz" && el.id !== "rdz" && el.id !== "cpz" && el.id !== "tsz" && el.id !== "hotz" && el.id !== "plz" && el.id !== "fnz-sold" && el.id !== "fnz-pop" && el.id !== "dz" && !el.classList.contains("aw")) { el.__bound = true; el.addEventListener("click", window.__bfZoneClick); }
+        if (window.__bfZoneClick && !el.__bound && el.id !== "opz" && el.id !== "lvz" && el.id !== "rdz" && el.id !== "cpz" && el.id !== "tsz" && el.id !== "hotz" && el.id !== "plz" && el.id !== "fnz-sold" && el.id !== "fnz-pop" && el.id !== "dz" && el.id !== "stz" && !el.classList.contains("aw")) { el.__bound = true; el.addEventListener("click", window.__bfZoneClick); }
         if (ref) { if (ref.nextSibling !== el) ref.after(el); } else if (tab.firstChild !== el) tab.prepend(el);
         ref = el;
       });
@@ -3403,7 +3417,7 @@ async function renderPublicSite(root) {
       top.replaceChildren(card);
     }
     function render() {
-      setTimeout(() => { try { renderLv(); } catch (e) {} try { renderRd(); } catch (e) {} renderTs(); renderHot(); try { renderPlan(); } catch (e) {} try { renderFinal(); } catch (e) {} try { renderR1(); } catch (e) {} try { orderBF(); } catch (e) {} }, 0);
+      setTimeout(() => { try { renderLv(); } catch (e) {} try { renderRd(); } catch (e) {} renderTs(); renderHot(); try { renderPlan(); } catch (e) {} try { renderFinal(); } catch (e) {} try { renderStory(); } catch (e) {} try { renderR1(); } catch (e) {} try { orderBF(); } catch (e) {} }, 0);
       // 페이지를 열어둔 채로 있어도 보고방(매시 정각)·이 방(매시 25분) 업데이트가 바로 보이게 3분마다 다시 받기
       if (!window.__tsPoll) window.__tsPoll = setInterval(() => {
         if (document.hidden) return;
