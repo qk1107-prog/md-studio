@@ -2539,7 +2539,7 @@ async function renderPublicSite(root) {
   const LF3_ON = LF_PV || (LF3.on !== false && safeUrl(LF3.url || "") && (!LF3.from || Date.now() >= Date.parse(LF3.from)));
   const LF_CARDS = [LF3_ON && ["#lf3", safeImg(LF3.thumb || "") || "/img/longform3-thumb.jpg", "3편", LF3.title || "MZ 겨울 아우터", LF3_ITEMS.length], LF2_ON && ["#lf2", safeImg(LF2.thumb || "") || "/img/longform2-thumb.jpg", "2편", LF2.title || "MZ 겨울 패딩", LF2_ITEMS.length], LF1_ON && ["#lf", safeImg(LF.thumb || "") || "/img/longform-thumb.jpg", "1편", LF.title || "무신사 블프 총정리", LF_ITEMS.length]].filter(Boolean);
   if (LF_CARDS.length) LF_CARDS[0][2] = LF_CARDS.length > 1 ? "NEW · " + LF_CARDS[0][2] : "NEW 영상 · " + LF_CARDS[0][2];
-  if (LF_CARDS.length && LF_CARDS[0][0] === "#lf3" && Date.now() - Date.parse(LF3.from || 0) < 48 * 36e5) LF_CARDS[0][2] = `<span class="fresh-tag"><i></i>방금 올라옴</span> 3편`;
+  if (LF_CARDS.length && LF_CARDS[0][0] === "#lf3" && Date.now() - Date.parse(LF3.from || 0) < 48 * 36e5) LF_CARDS[0][2] = `<span class="fresh-tag"><i></i>NEW</span> 3편`;
   if (LF_CARDS.length === 1 && LF_CARDS[0][0] === "#lf") LF_CARDS[0][2] = "NEW 영상";
   const LF_HTML = LF_CARDS.length ? `<div class="lf-bar${LF_CARDS.length > 1 ? " two" : ""}${LF_CARDS.length > 2 ? " three" : ""}">${LF_CARDS.map((c) => lfCard(...c)).join("")}</div>` : "";
   const BF_LOCKED = BF_ON && !BF_PREVIEW && !(((ADMIN && ADMIN.bf) || {}).on) && Date.now() < BF_UNLOCK_AT;
@@ -2565,7 +2565,7 @@ async function renderPublicSite(root) {
     ${QNA_ON ? `
     <div class="qna-top" id="qna-top">
       <button type="button" class="qna-top-btn" id="qna-top-btn" aria-expanded="false" aria-controls="qna-top-body">
-        <span class="qna-top-l"><b><em class="qna-spark">✨</em> 블프 팔로워 무물 게시판 OPEN</b><span class="fresh-tag"><i></i>방금 오픈</span></span>
+        <span class="qna-top-l"><b><em class="qna-spark">✨</em> 블프 팔로워 무물 게시판 OPEN</b><span class="fresh-tag"><i></i>NEW</span></span>
         <span class="qna-top-r"><span id="qna-top-lab">전체보기</span><i>⌄</i></span>
       </button>
       <div class="qna-top-body" id="qna-top-body"><div class="qna-top-in"><div class="qna-wrap"><input class="qna-q" type="search" placeholder="질문 검색 (예: 숏패딩, 데님, 키작)" aria-label="질문 검색"><div class="sp-chips qna-cat"></div><div class="qna-list"><p class="rec-loading">불러오는 중…</p></div></div></div></div>
@@ -4487,6 +4487,11 @@ renderPublicSite(ROOT_EL);
 #app-root .lf-tx b .fresh-tag{margin-left:0;font-size:9px;padding:1px 6px}
 @keyframes freshPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
 @media (prefers-reduced-motion: reduce){#app-root .fresh-tag i{animation:none}}
+/* NEW 표시: 작고 깔끔하게 */
+#app-root .fresh-tag{gap:4px;margin-left:7px;padding:2px 6px 2px 5px;border-radius:4px;background:#E4FF1A;color:#141312;font-size:9px;font-weight:900;letter-spacing:.6px;line-height:1.2;vertical-align:1px;box-shadow:0 0 0 1px rgba(20,19,18,.08)}
+#app-root .fresh-tag i{width:5px;height:5px;background:#ff3d3f;animation:freshPulse 1.6s ease-in-out infinite}
+#app-root .lf-tx b .fresh-tag{margin:0 3px 0 0;font-size:8.5px;padding:1px 5px 1px 4px}
+#app-root .lf-card:has(.fresh-tag){border-color:#141312;box-shadow:0 0 0 1px #141312, 0 6px 18px -8px rgba(228,255,26,.9)}
 </style>
 <script>
 // ---------- 블프 위시리스트 팝업 (들어올 때마다, 바로 닫을 수 있음) ----------
