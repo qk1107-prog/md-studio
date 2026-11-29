@@ -3119,7 +3119,7 @@ async function renderPublicSite(root) {
       const ek = kp(endT);
       const TL = { beauty: "💄 뷰티", acc: "🧣 잡화", outer: "🧥 아우터", kicks: "👟 신발", top: "👕 상의", bottom: "👖 하의" };
       const r = rows[rdSel];
-      box.innerHTML = `<div class="hotz-head"><p class="hotz-title">💄 뷰티·잡화데이 <em>꿀템</em></p><small>가격·쿠폰은 무신사에서 꼭 확인하세요</small><button type="button" class="sec-all" data-rdall="${rdSel}">전체보기 →</button></div><div class="hotz-bar"><i></i></div>
+      box.innerHTML = `<div class="hotz-head"><p class="hotz-title">💄 뷰티·잡화데이 <em>꿀템</em></p><small>광만두가 실제로 사용 중인 제품 포함</small><button type="button" class="sec-all" data-rdall="${rdSel}">전체보기 →</button></div><div class="hotz-bar"><i></i></div>
         <div class="opz-tabs">${rows.map((x, i) => `<button type="button" data-rdsel="${i}" class="${i === rdSel ? "on" : ""}">${TL[x.k] || esc(x.label)}<i>${x.list.length}</i></button>`).join("")}</div>
         <div class="bf-grid">${r.list.slice(0, 12).map((p) => itemCard(p, 0)).join("")}</div>`;
     }
@@ -3196,7 +3196,7 @@ async function renderPublicSite(root) {
       if (!box) { box = document.createElement("section"); box.id = "dz"; box.className = "hotz opz dz"; box.addEventListener("click", (e) => { const b = e.target.closest("[data-dz]"); if (b) { dzSel = b.dataset.dz; renderDz(); return; } const m = e.target.closest("[data-dzall]"); if (m) { const t = (window.__dzTabs || []).find((x) => x[0] === dzSel); if (t && window.__openList) window.__openList("dz" + dzSel, "⏰ 오늘의 하루특가 · " + t[1], t[2], "오늘 자정에 끝나요", "하루특가"); } }); }
       window.__dzTabs = tabs;
       const cards = cur[2].slice(0, 12).map((p) => itemCard(Object.assign({}, p, { tag: (discPct(p) ? "-" + discPct(p) + "%" : "") + (p.cpn ? " 쿠폰" : ""), comment: p.cpn ? `쿠폰 적용 시 ${won(p.cpn)}` : (p.comment || "") }), 0)).join("");
-      box.innerHTML = `<div class="hotz-head"><p class="hotz-title">⏰ 오늘의 <em class="plz-em">하루특가</em></p><small>가격·쿠폰은 무신사에서 꼭 확인하세요</small>${cur[2].length > 12 ? `<button type="button" class="sec-all" data-dzall="1">전체보기 →</button>` : ""}</div><div class="hotz-bar"><i></i></div>
+      box.innerHTML = `<div class="hotz-head"><p class="hotz-title">⏰ ${k.m}.${pad(k.d)} 오늘의 <em class="plz-em">하루특가 중 꿀템</em></p><small>가격·쿠폰은 무신사에서 꼭 확인하세요</small>${cur[2].length > 12 ? `<button type="button" class="sec-all" data-dzall="1">전체보기 →</button>` : ""}</div><div class="hotz-bar"><i></i></div>
         <div class="opz-tabs">${tabs.map((t) => `<button type="button" data-dz="${t[0]}" class="${t[0] === dzSel ? "on" : ""}">${t[1]}<i>${t[2].length}</i></button>`).join("")}</div>
         <div class="bf-grid">${cards}</div>`;
       if (!box.parentNode) tab.prepend(box);
@@ -3212,7 +3212,7 @@ async function renderPublicSite(root) {
         if (!on || !G.length) { if (box) box.remove(); return; }
         if (!box) { box = document.createElement("section"); box.id = "fnz-" + k; box.className = "hotz fnz"; box.addEventListener("click", (e) => { const sb = e.target.closest("[data-fnsub]"); if (sb) { window.__fnSub = window.__fnSub || {}; window.__fnSub[k] = sb.dataset.fnsub; renderFinal(); return; } const b = e.target.closest("[data-fn]"); if (b) { FN_SEL[k] = Number(b.dataset.fn); window.__fnSub = window.__fnSub || {}; window.__fnSub[k] = ""; renderFinal(); } }); tab.prepend(box); }
         const sel = Math.min(FN_SEL[k] || 0, G.length - 1);
-        box.innerHTML = `<div class="hotz-head"><p class="hotz-title">${ic} 블프 마지막 총정리 · <em class="plz-em">${t}</em></p><small>${sub}</small></div>
+        box.innerHTML = `<div class="hotz-head"><p class="hotz-title">${ic} 블프 마지막 총정리 · <em class="plz-em">${t} 중 꿀템</em></p></div><div class="hotz-bar"><i></i></div>
           <div class="opz-tabs">${G.map((g, i) => `<button type="button" data-fn="${i}" class="${i === sel ? "on" : ""}">${esc(g.cat)}</button>`).join("")}</div>
           ${(() => { const S = (G[sel].subs || []).filter((x) => (x.items || []).length); const ss = (window.__fnSub || {})[k] || ""; return S.length ? `<div class="r1-subs"><button type="button" data-fnsub="" class="${ss ? "" : "on"}">전체 TOP 10</button>${S.map((x) => `<button type="button" data-fnsub="${esc(x.sub)}" class="${ss === x.sub ? "on" : ""}">${esc(x.sub)}</button>`).join("")}</div>` : ""; })()}
           <div class="bf-grid">${(((G[sel].subs || []).find((x) => x.sub === ((window.__fnSub || {})[k] || "")) || {}).items || G[sel].items).slice(0, 10).map((p, i) => itemCard(Object.assign({}, p, { tag: p.tag || (discPct(p) ? "-" + discPct(p) + "%" : "") }), i + 1)).join("")}</div>`;
@@ -3259,7 +3259,7 @@ async function renderPublicSite(root) {
       window.__r1Cur = [[r1Tab, cur[1] + (sel ? " · " + sel : ""), curL, ""]];
       const cards = curL.slice(0, 12).map((p) => itemCard(Object.assign({}, p, { tag: p.pin ? p.tag : (discPct(p) ? "-" + discPct(p) + "%" : "") + (p.cpn ? " 쿠폰" : "") || (p.mj ? "무진장" : (p.tag || "")), comment: p.pin ? p.comment : p.cpn ? `쿠폰 적용 시 ${won(p.cpn)}` : (p.comment || "") }), 0)).join("");
       const at = R.at || day.at; const k = at ? kp(Date.parse(at)) : null;
-      box.innerHTML = `<div class="hotz-head"><p class="hotz-title">⭐ 광만두 <em class="plz-em">베스트 픽</em></p><small>가격·쿠폰은 무신사에서 꼭 확인하세요</small>${curL.length > 12 ? `<button type="button" class="sec-all" data-r1all="${r1Tab}">전체보기 →</button>` : ""}</div><div class="hotz-bar"><i></i></div>
+      box.innerHTML = `<div class="hotz-head"><p class="hotz-title">⭐ 블프 베스트 픽 · <em class="plz-em">카테고리별 총정리</em></p><small>가격·쿠폰은 무신사에서 꼭 확인하세요</small>${curL.length > 12 ? `<button type="button" class="sec-all" data-r1all="${r1Tab}">전체보기 →</button>` : ""}</div><div class="hotz-bar"><i></i></div>
         <div class="opz-tabs">${T.map((t) => `<button type="button" data-r1="${t[0]}" class="${t[0] === r1Tab ? "on" : ""}">${t[1]}<i>${t[2].length}</i></button>`).join("")}</div>
         ${subs.length > 1 ? `<div class="r1-subs"><button type="button" data-r1sub="" class="${sel ? "" : "on"}">전체</button>${subs.map(([n, c]) => `<button type="button" data-r1sub="${esc(n)}" class="${sel === n ? "on" : ""}">${esc(n)} <i>${c}</i></button>`).join("")}</div>` : ""}
         <div class="bf-grid">${cards}</div>`;
@@ -4493,6 +4493,21 @@ renderPublicSite(ROOT_EL);
 #app-root .lf-tx b .fresh-tag{margin:0 3px 0 0;font-size:8.5px;padding:1px 5px 1px 4px}
 #app-root .lf-card:has(.fresh-tag){border-color:#141312;box-shadow:0 0 0 1px #141312, 0 6px 18px -8px rgba(228,255,26,.9)}
 #app-root .qna-top-l b .fresh-tag{margin:0 6px 0 0;vertical-align:2px;font-size:9px}
+/* 총정리: 카드 한 칸씩 빨간 테두리가 옮겨가는 효과 */
+#app-root .fnz .bf-grid > .bf-item{position:relative}
+#app-root .fnz .bf-grid > .bf-item .im{animation:fnzStep 10s linear infinite}
+#app-root .fnz .bf-grid > .bf-item:nth-child(1) .im{animation-delay:0s}
+#app-root .fnz .bf-grid > .bf-item:nth-child(2) .im{animation-delay:1s}
+#app-root .fnz .bf-grid > .bf-item:nth-child(3) .im{animation-delay:2s}
+#app-root .fnz .bf-grid > .bf-item:nth-child(4) .im{animation-delay:3s}
+#app-root .fnz .bf-grid > .bf-item:nth-child(5) .im{animation-delay:4s}
+#app-root .fnz .bf-grid > .bf-item:nth-child(6) .im{animation-delay:5s}
+#app-root .fnz .bf-grid > .bf-item:nth-child(7) .im{animation-delay:6s}
+#app-root .fnz .bf-grid > .bf-item:nth-child(8) .im{animation-delay:7s}
+#app-root .fnz .bf-grid > .bf-item:nth-child(9) .im{animation-delay:8s}
+#app-root .fnz .bf-grid > .bf-item:nth-child(10) .im{animation-delay:9s}
+@keyframes fnzStep{0%,9%{box-shadow:0 0 0 2px #ff3d3f}10%,100%{box-shadow:0 0 0 0 rgba(255,61,63,0)}}
+@media (prefers-reduced-motion: reduce){#app-root .fnz .bf-grid > .bf-item .im{animation:none}}
 </style>
 <script>
 // ---------- 블프 위시리스트 팝업 (들어올 때마다, 바로 닫을 수 있음) ----------
