@@ -3174,6 +3174,11 @@ async function renderPublicSite(root) {
     const BF_CAT = (() => {
       return [["beauty", "💄 뷰티", /크림|세럼|토너|선크림|선스틱|쿠션|립밤|립 |틴트|클렌|샴푸|바디|향수|퍼퓸|마스크|팩|로션|에센스|앰플|패드|왁스|헤어|미스트|스킨|올인원/], ["acc", "🧣 잡화", /삭스|양말|머플러|목도리|비니|모자|볼캡|캡\b|장갑|가방|백팩|토트|크로스백|벨트|지갑|시계|목걸이|반지|팔찌|키링|안경|선글라스|워머|귀마개|우산|파우치|넥워머|링$| 링|햇|\bHAT\b|BEANIE|\bCAP\b|\bBAG\b/i], ["kicks", "👟 신발", /스니커즈|슈즈|부츠|로퍼|운동화|러닝화|더비|첼시|뮬|슈퍼스타|삼바|가젤|덩크|에어포스|클로그|어그|캠퍼스|스페지알|슬립온|슬라이드|에샤페|SNEAKER|BOOTS|LOAFER|\b\d{3,4}\b.*(뉴발란스|NB)|^(뉴발란스|나이키|아디다스|푸마|아식스|살로몬|호카|컨버스|닥터마틴|오니츠카타이거)$/], ["outer", "🧥 아우터", /패딩|자켓|재킷|코트|점퍼|파카|베스트|블루종|무스탕|플리스|후리스|다운|바람막이|아노락|트러커|숏패딩|롱패딩|PARKA|PADDING|PUFFER|JACKET|WINDBREAKER|\bDOWN\b|COAT|VEST|FLEECE/i], ["bottom", "👖 하의", /팬츠|바지|청바지|데님|슬랙스|트라우저|조거|카고|치노|스웨트팬츠|PANTS?\b|JEANS?\b|DENIM|TROUSERS?|SLACKS/i], ["top", "👕 상의", /니트|가디건|맨투맨|후드|셔츠|티셔츠|롱슬리브|스웨트|폴로|터틀|집업|스웻|헨리넥|크루넥|탑|긴팔|롱 슬리브|\bTEE\b|LONG SLEEVE|\bLS\b|KNIT|CARDIGAN|HOODIE|SWEATSHIRT|SHIRT/i]];
     })();
+    const BF_SUBR = { top: [["니트·가디건", /니트|가디건|스웨터|KNIT|CARDIGAN/i], ["맨투맨·후드", /맨투맨|후드|스웻|스웨트셔츠|HOOD|SWEAT/i], ["롱슬리브·티", /롱슬리브|긴팔|티셔츠|\bTEE\b|L\/S|LONG SLEEVE/i], ["셔츠", /셔츠|SHIRT/i]],
+      bottom: [["데님", /데님|청바지|DENIM|JEAN/i], ["슬랙스", /슬랙스|SLACKS|트라우저|TROUSER/i], ["스웨트·트레이닝", /스웨트|트레이닝|조거|SWEAT|JOGGER/i], ["와이드·카고", /와이드|카고|WIDE|CARGO|팬츠|PANT/i]],
+      outer: [["패딩", /패딩|다운|푸퍼|PADDING|DOWN|PUFFER/i], ["코트", /코트|COAT/i], ["플리스·무스탕", /플리스|후리스|FLEECE|보아|무스탕|시어링/i], ["자켓", /자켓|재킷|블루종|점퍼|바람막이|JACKET|트러커|아노락/i]],
+      kicks: [["스니커즈", /스니커즈|운동화|러닝|SNEAKER|슈퍼스타|삼바|가젤|덩크|에어포스|캠퍼스|스페지알/i], ["부츠", /부츠|BOOT|어그|UGG/i], ["로퍼·구두", /로퍼|더비|구두|LOAFER|DERBY|모크|옥스포드/i]] };
+    function bfSub(p, key) { const R2 = BF_SUBR[key]; if (!R2) return p.ty || ""; if (p.ty && R2.some((x) => x[0] === p.ty)) return p.ty; const h = R2.find((x) => x[1].test(p.name || "")); return h ? h[0] : "기타"; }
     function bfCat(p) { const CAT = BF_CAT;
        const t = (p.name || "") + " "; for (const id of ["acc", "kicks", "outer", "bottom", "top", "beauty"]) { const re = CAT.find((c) => c[0] === id)[2]; if (id === "kicks" ? (re.test(t) || re.test(String(p.brand || "").trim()) && !/양말|삭스|티셔츠|팬츠|자켓|후드|맨투맨|가방/.test(t)) : re.test(t)) return id; } return "etc"; }
     // ---------- 오늘의 하루특가: 오늘 자정에 끝나는 특가만, 카테고리 탭 ----------
@@ -3193,7 +3198,7 @@ async function renderPublicSite(root) {
       const won = (n) => Number(n || 0).toLocaleString("ko-KR") + "원";
       const mid = Date.UTC(2026, k.m - 1, k.d, 15, 0) ;
       const left = Math.max(0, mid - now); const hh = Math.floor(left / 36e5), mm = Math.floor(left % 36e5 / 6e4);
-      if (!box) { box = document.createElement("section"); box.id = "dz"; box.className = "hotz opz dz"; box.addEventListener("click", (e) => { const b = e.target.closest("[data-dz]"); if (b) { dzSel = b.dataset.dz; renderDz(); return; } const m = e.target.closest("[data-dzall]"); if (m) { const t = (window.__dzTabs || []).find((x) => x[0] === dzSel); if (t && window.__openList) window.__openList("dz" + dzSel, "⏰ 오늘의 하루특가 · " + t[1], t[2], "오늘 자정에 끝나요", "하루특가"); } }); }
+      if (!box) { box = document.createElement("section"); box.id = "dz"; box.className = "hotz opz dz"; box.addEventListener("click", (e) => { const b = e.target.closest("[data-dz]"); if (b) { dzSel = b.dataset.dz; renderDz(); return; } const m = e.target.closest("[data-dzall]"); if (m) { const t = (window.__dzTabs || []).find((x) => x[0] === dzSel); if (t) { const kk = kp(nowFn()); openR1(dzSel, (window.__dzTabs || []).map((x) => [x[0], `⏰ ${kk.m}.${pad(kk.d)} 하루특가 중 꿀템 · ${x[1]}`, x[2], "오늘 자정에 끝나요", x[1]]), "하루특가"); } } }); }
       window.__dzTabs = tabs;
       const cards = cur[2].slice(0, 12).map((p) => itemCard(Object.assign({}, p, { tag: (discPct(p) ? "-" + discPct(p) + "%" : "") + (p.cpn ? " 쿠폰" : ""), comment: p.cpn ? `쿠폰 적용 시 ${won(p.cpn)}` : (p.comment || "") }), 0)).join("");
       box.innerHTML = `<div class="hotz-head"><p class="hotz-title">⏰ ${k.m}.${pad(k.d)} 오늘의 <em class="plz-em">하루특가 중 꿀템</em></p><small>가격·쿠폰은 무신사에서 꼭 확인하세요</small>${cur[2].length > 12 ? `<button type="button" class="sec-all" data-dzall="1">전체보기 →</button>` : ""}</div><div class="hotz-bar"><i></i></div>
@@ -3306,22 +3311,26 @@ async function renderPublicSite(root) {
     }
     // 전체보기: 코디처럼 따로 열리는 페이지(종류별 칩 + 2칸 그리드)
     function openR1(key, T0, pageTitle) {
-      const T = T0 || window.__r1T || []; const cur = T.find((t) => t[0] === key); if (!cur) return;
+      const T = T0 || window.__r1T || []; let cur = T.find((t) => t[0] === key); if (!cur) return;
       const old = root.querySelector("#r1-page"); if (old) old.remove();
       const won = (n) => Number(n || 0).toLocaleString("ko-KR") + "원";
-      const types = [...new Set(cur[2].map((p) => p.ty).filter(Boolean))];
-      let ty = "";
+      const tyOf = (p) => bfSub(p, cur[0]);
+      const ORDT = (k) => [...((BF_SUBR[k] || []).map((x) => x[0])), "기타"];
+      let types = [], ty = "";
+      const setTypes = () => { const c = {}; cur[2].forEach((p) => { const t = tyOf(p); if (t) c[t] = (c[t] || 0) + 1; }); const o = ORDT(cur[0]); types = Object.keys(c).sort((x, y) => ((o.indexOf(x) + 99) % 99) - ((o.indexOf(y) + 99) % 99)); };
+      setTypes();
       const pg = document.createElement("div"); pg.id = "r1-page"; pg.className = "feed-backdrop ep-detail";
       const draw = () => {
-        const L = cur[2].filter((p) => !ty || p.ty === ty);
+        const L = cur[2].filter((p) => !ty || tyOf(p) === ty);
         pg.innerHTML = `<div class="ep-sticky"><div class="feed-header"><button class="back-link" data-r1x aria-label="뒤로가기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14l-4-4 4-4"/><path d="M5 10h9a5 5 0 0 1 0 10h-3"/></svg></button><p class="feed-title">${esc(pageTitle || "오늘의 꿀템 정리")}</p></div></div>
           <div class="ep-wrap r1-wrap"><div class="ep-hero"><span class="ep-series s-heart">무진장 본편</span><h1 class="ep-hero-title">${esc(cur[1])}</h1><p class="r1-sub">${esc(cur[3] || "쿠폰까지 적용")}</p></div>
-          ${types.length > 1 ? `<div class="opz-tabs r1-ty"><button type="button" data-ty="" class="${ty ? "" : "on"}">전체<i>${cur[2].length}</i></button>${types.map((t) => `<button type="button" data-ty="${esc(t)}" class="${ty === t ? "on" : ""}">${esc(t)}<i>${cur[2].filter((p) => p.ty === t).length}</i></button>`).join("")}</div>` : ""}
+          <div class="r1-sticky">${T.length > 1 ? `<div class="opz-tabs r1-cats">${T.map((t) => `<button type="button" data-r1k="${esc(t[0])}" class="${t === cur ? "on" : ""}">${esc(t[4] || t[1])}<i>${t[2].length}</i></button>`).join("")}</div>` : ""}
+          ${types.length > 1 ? `<div class="r1-subs"><button type="button" data-ty="" class="${ty ? "" : "on"}">전체 <i>${cur[2].length}</i></button>${types.map((t) => `<button type="button" data-ty="${esc(t)}" class="${ty === t ? "on" : ""}">${esc(t)} <i>${cur[2].filter((p) => tyOf(p) === t).length}</i></button>`).join("")}</div>` : ""}</div>
           <div class="opz-grid">${L.map((p) => itemCard(Object.assign({}, p, { tag: p.pin ? p.tag : (discPct(p) ? "-" + discPct(p) + "%" : "") + (p.cpn ? " 쿠폰" : "") || (p.mj ? "무진장" : (p.tag || "")), comment: p.cpn ? `쿠폰 적용 시 ${won(p.cpn)}` : (p.comment || "") }), 0)).join("")}</div>
           <p class="ep-note">가격은 세일에 따라 바뀌어서 무신사에서 확인해 주세요.<br>이 페이지의 링크로 구매하시면 광만두가 일정 수수료를 받을 수 있어요.</p></div>`;
       };
       draw();
-      pg.addEventListener("click", (e) => { if (e.target.closest("[data-r1x]")) { history.back(); return; } const t = e.target.closest("[data-ty]"); if (t) { ty = t.dataset.ty; draw(); pg.scrollTop = 0; } });
+      pg.addEventListener("click", (e) => { if (e.target.closest("[data-r1x]")) { history.back(); return; } const k = e.target.closest("[data-r1k]"); if (k) { cur = T.find((x) => x[0] === k.dataset.r1k) || cur; ty = ""; setTypes(); draw(); pg.scrollTop = 0; return; } const t = e.target.closest("[data-ty]"); if (t) { ty = t.dataset.ty; draw(); pg.scrollTop = 0; } });
       root.appendChild(pg); document.body.style.overflow = "hidden";
       try { animateOverlayIn(pg); } catch (e) {}
       history.pushState({ r1: key }, "", "#r1=" + key);
@@ -4508,6 +4517,12 @@ renderPublicSite(ROOT_EL);
 #app-root .fnz .bf-grid > .bf-item:nth-child(10) .im{animation-delay:9s}
 @keyframes fnzStep{0%,9%{box-shadow:0 0 0 2px #ff3d3f}10%,100%{box-shadow:0 0 0 0 rgba(255,61,63,0)}}
 @media (prefers-reduced-motion: reduce){#app-root .fnz .bf-grid > .bf-item .im{animation:none}}
+#app-root #r1-page .r1-sticky{position:sticky;top:52px;z-index:5;background:#f7f4ef;padding:8px 0 2px;margin:4px 0 8px}
+#app-root #r1-page .r1-cats{flex-wrap:wrap!important;overflow:visible!important;gap:6px;margin:0 0 8px}
+#app-root #r1-page .r1-subs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
+#app-root #r1-page .r1-subs button{border:0;background:#ebe6de;color:#4a463f;border-radius:8px;padding:6px 10px;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+#app-root #r1-page .r1-subs button.on{background:#E4FF1A;color:#141312}
+#app-root #r1-page .r1-subs button i{font-style:normal;color:#ff3d3f;font-size:11px}
 </style>
 <script>
 // ---------- 블프 위시리스트 팝업 (들어올 때마다, 바로 닫을 수 있음) ----------
