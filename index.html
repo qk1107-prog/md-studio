@@ -831,6 +831,7 @@
   }
   #app-root .ep-onepick-comment { font-size: 14px; font-weight: 600; margin: 9px 0 0; line-height: 1.5; }
   #app-root .ep-sec.is-pick .ep-prod { box-shadow: 0 0 0 1.5px var(--fg); }
+  #app-root .ep-cpnote { font-size: 11px; color: var(--fg-muted); line-height: 1.55; margin: 10px auto 0; max-width: 320px; word-break: keep-all; }
   #app-root .ep-note { font-size: 11px; color: var(--fg-muted); text-align: center; margin: 34px 0 0; line-height: 1.6; }
   #app-root .ep-loading { text-align: center; color: var(--fg-muted); font-size: 13px; padding: 40px 0; }
 
@@ -1362,6 +1363,7 @@ const EP_LABELS = [
   { key: "롱슬리브", emoji: "👕" },
   { key: "맨투맨", emoji: "🎽" },
   { key: "집업", emoji: "🤐" },
+  { key: "아우터", emoji: "🧥" },
   { key: "착샷", emoji: "📸" },
 ];
 
@@ -1446,6 +1448,7 @@ async function renderPublicSite(root) {
   // 제목이 [준비]로 시작하는 편은 숨김(준비) 상태 — 미리보기(?awards=1 · ?mock)에서만 보임
   try { const pv = /[?&](awards=1|mock)/.test(location.search); if (Array.isArray(EPISODES)) EPISODES = EPISODES.filter((e) => pv || !/^\s*\[준비\]/.test(e.title || "")); } catch (e) {}
   // 편마다 섹션 이름 바꾸기: pick_comment 가 "@labels:MA-1,M65,N3B,레더,루키" 면 국밥·힙함·남친룩·옷쟁이·루키 자리를 그 이름으로
+  try { (EPISODES || []).forEach((e) => { const n = String(e.pick_comment || "").match(/^@note:([\s\S]+)$/); if (n) { window.__EPNOTE = window.__EPNOTE || {}; window.__EPNOTE[e.id] = n[1].trim(); e.pick_comment = ""; } }); } catch (e) {}
   try { (EPISODES || []).forEach((e) => { const m = String(e.pick_comment || "").match(/^@labels:(.+)$/); if (m) { window.__EPMAP = window.__EPMAP || {}; window.__EPMAP[e.id] = m[1].split(",").map((x) => x.trim()); e.pick_comment = ""; } }); } catch (e) {}
   try { mdGate(ADMIN && ADMIN.gate); } catch (e) {}
   // 데이터를 못 불러오면(서버 점검·한도 등) 빈 화면 대신 재정비 대기 화면 · ?maint=1 미리보기
@@ -1751,6 +1754,7 @@ async function renderPublicSite(root) {
             <span class="ep-series ${seriesClass(ep.series)}">${esc(ep.series)}</span>
             <h1 class="ep-hero-title">${esc(shortTitle(ep))}</h1>
             ${reel ? `<a class="ep-replay" href="${esc(reel)}" target="_blank" rel="noopener">▶ 영상 다시 보기</a>` : ""}
+            ${(window.__EPNOTE || {})[ep.id] ? `<p class="ep-cpnote">${esc(window.__EPNOTE[ep.id])}</p>` : ""}
           </div>
           <div id="ep-sections"><p class="ep-loading">불러오는 중…</p></div>
           <p class="ep-note">가격은 세일에 따라 바뀌어서 무신사에서 확인해 주세요.<br>이 페이지의 링크로 구매하시면 광만두가 일정 수수료를 받을 수 있어요.</p>
