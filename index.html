@@ -831,8 +831,24 @@
   }
   #app-root .ep-onepick-comment { font-size: 14px; font-weight: 600; margin: 9px 0 0; line-height: 1.5; }
   #app-root .ep-sec.is-pick .ep-prod { box-shadow: 0 0 0 1.5px var(--fg); }
-  #app-root .mtz-info { list-style: none; margin: 8px 16px 10px; padding: 10px 12px; background: #f4f4f2; border-radius: 10px; font-size: 11.5px; line-height: 1.6; color: #333; }
-  #app-root .mtz-info li::before { content: "· "; color: #999; }
+  #app-root .mtz-sub { margin: 2px 16px 10px; font-size: 11.5px; color: var(--fg-muted); }
+  #app-root .mtz-all { margin-left: auto; background: none; border: 0; font-size: 12px; font-weight: 800; color: var(--fg); cursor: pointer; padding: 0; }
+  #app-root .mtz-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 16px; }
+  #app-root .mtz-card { display: block; padding: 0; border: 1px solid #e8e6e1; border-radius: 14px; background: #fff; overflow: hidden; text-align: left; cursor: pointer; font: inherit; color: inherit; }
+  #app-root .mtz-card.hot { grid-column: 1 / -1; border-color: #111; }
+  #app-root .mtz-pics { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: #eee; aspect-ratio: 1 / 1; }
+  #app-root .mtz-card.hot .mtz-pics { grid-template-columns: repeat(4, 1fr); aspect-ratio: 4 / 1.25; }
+  #app-root .mtz-pics img { width: 100%; height: 100%; object-fit: cover; display: block; background: #f3f3f3; }
+  #app-root .mtz-lab { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 9px 10px; }
+  #app-root .mtz-lab b { font-size: 13px; font-weight: 800; }
+  #app-root .mtz-lab span { font-size: 11px; color: var(--fg-muted); white-space: nowrap; }
+  #app-root .mtz-card.hot .mtz-lab { background: #111; color: #fff; }
+  #app-root .mtz-card.hot .mtz-lab span { color: #d7ff3a; }
+  #app-root .mtp-jump { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 14px 10px; }
+  #app-root .mtp-jump button { border: 1px solid #ddd; background: #fff; border-radius: 99px; padding: 6px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  #app-root .mtp-sec { margin-top: 22px; }
+  #app-root .mtp-h { font-size: 16px; font-weight: 900; margin: 0 16px 6px; }
+  #app-root .mtp-h i { font-style: normal; color: #e53; font-size: 13px; }
   #app-root .mtz-note { margin: 4px 16px 8px; font-size: 11px; color: var(--fg-muted); line-height: 1.5; word-break: keep-all; }
   #app-root .mtz-foot { margin: 8px 16px 0; font-size: 11px; color: var(--fg-muted); text-align: center; }
   #app-root .ep-cpnote { font-size: 11px; color: var(--fg-muted); line-height: 1.55; margin: 10px auto 0; max-width: 320px; word-break: keep-all; }
@@ -3252,14 +3268,33 @@ async function renderPublicSite(root) {
       const G = (M.cats || []).filter((g) => (g.items || []).length);
       let box = root.querySelector("#mtz");
       if (!on || !G.length) { if (box) box.remove(); return; }
-      if (!box) { box = document.createElement("section"); box.id = "mtz"; box.className = "hotz fnz mtz"; box.addEventListener("click", (e) => { const b = e.target.closest("[data-mt]"); if (b) { MTD_SEL = Number(b.dataset.mt); renderMtd(); } }); tab.prepend(box); }
-      const sel = Math.min(MTD_SEL, G.length - 1), g = G[sel];
-      box.innerHTML = `<div class="hotz-head"><p class="hotz-title">🖤 ${esc(M.title || "무탠다드 데이")} · <em class="plz-em">꿀템</em></p>${M.sub ? `<small>${esc(M.sub)}</small>` : ""}</div><div class="hotz-bar"><i></i></div>
-        ${(M.info || []).length ? `<ul class="mtz-info">${M.info.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
-        <div class="opz-tabs">${G.map((x, i) => `<button type="button" data-mt="${i}" class="${i === sel ? "on" : ""}">${esc(x.cat)}<i>${x.items.length}</i></button>`).join("")}</div>
-        ${g.note ? `<p class="mtz-note">${esc(g.note)}</p>` : ""}
-        <div class="bf-grid">${g.items.map(mtdCard).join("")}</div>
-        <p class="mtz-foot">가격·쿠폰은 무신사에서 꼭 확인하세요</p>`;
+      if (!box) { box = document.createElement("section"); box.id = "mtz"; box.className = "hotz fnz mtz"; box.addEventListener("click", (e) => { const b = e.target.closest("[data-mt]"); if (b) openMtd(Number(b.dataset.mt)); }); tab.prepend(box); }
+      const total = G.reduce((n, g) => n + g.items.length, 0);
+      const card = (g, i) => { const pics = g.items.slice(0, 4).map((p) => safeImg(p.img)).filter(Boolean); const hot = /쿠폰/.test(g.cat);
+        return `<button type="button" class="mtz-card${hot ? " hot" : ""}" data-mt="${i}"><div class="mtz-pics">${pics.map((u) => `<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer">`).join("")}</div><div class="mtz-lab"><b>${esc(g.cat.replace(/^\S+\s/, ""))}</b><span>${g.items.length}개 보기 →</span></div></button>`; };
+      box.innerHTML = `<div class="hotz-head"><p class="hotz-title">🖤 무탠다드 데이 · <em class="plz-em">꿀템</em></p><button type="button" class="mtz-all" data-mt="0">전체보기 ${total} →</button></div>
+        <p class="mtz-sub">${esc(M.sub || "")}</p>
+        <div class="mtz-cards">${G.map(card).join("")}</div>`;
+    }
+    function openMtd(start) {
+      const M = BFD.mtd || {}; const G = (M.cats || []).filter((g) => (g.items || []).length);
+      const old = root.querySelector("#mt-page"); if (old) old.remove();
+      const pg = document.createElement("div"); pg.id = "mt-page"; pg.className = "feed-backdrop ep-detail";
+      pg.innerHTML = `<div class="ep-sticky"><div class="feed-header"><button class="back-link" data-mtx aria-label="뒤로가기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14l-4-4 4-4"/><path d="M5 10h9a5 5 0 0 1 0 10h-3"/></svg></button><p class="feed-title">무탠다드 데이 꿀템</p></div>
+        <div class="mtp-jump">${G.map((g, i) => `<button type="button" data-mj="${i}">${esc(g.cat.replace(/^\S+\s/, ""))}</button>`).join("")}</div></div>
+        <div class="ep-wrap">
+          <div class="ep-hero"><h1 class="ep-hero-title">🖤 무탠다드 데이</h1><p class="r1-sub">${esc(M.sub || "")}</p></div>
+          ${G.map((g, i) => `<section class="mtp-sec" id="mtp-${i}"><h2 class="mtp-h">${esc(g.cat)} <i>${g.items.length}</i></h2>${g.note ? `<p class="mtz-note">${esc(g.note)}</p>` : ""}<div class="opz-grid">${g.items.map(mtdCard).join("")}</div></section>`).join("")}
+          <p class="ep-note">가격·쿠폰은 무신사에서 꼭 확인해 주세요.<br>이 페이지의 링크로 구매하시면 광만두가 일정 수수료를 받을 수 있어요.</p>
+        </div>`;
+      const jump = (i) => { const el = pg.querySelector("#mtp-" + i); const st = pg.querySelector(".ep-sticky"); if (el) pg.scrollTop = el.offsetTop - (st ? st.offsetHeight : 0) - 6; };
+      pg.addEventListener("click", (e) => { if (e.target.closest("[data-mtx]")) { history.back(); return; } const j = e.target.closest("[data-mj]"); if (j) jump(Number(j.dataset.mj)); });
+      root.appendChild(pg); document.body.style.overflow = "hidden";
+      try { animateOverlayIn(pg); } catch (e) {}
+      if (start) setTimeout(() => jump(start), 30);
+      history.pushState({ mt: 1 }, "", "#mtd");
+      const onPop = () => { pg.remove(); document.body.style.overflow = ""; window.removeEventListener("popstate", onPop); };
+      window.addEventListener("popstate", onPop);
     }
     const FN_SEL = { sold: 0, pop: 0 };
     function renderFinal() {
