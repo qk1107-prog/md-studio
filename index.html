@@ -836,7 +836,7 @@
   #app-root .mtz-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 16px; }
   #app-root .mtz-card { display: block; padding: 0; border: 1px solid #e8e6e1; border-radius: 14px; background: #fff; overflow: hidden; text-align: left; cursor: pointer; font: inherit; color: inherit; }
   #app-root .mtz-card.hot { grid-column: 1 / -1; border-color: #111; }
-  #app-root .mtz-pics { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: #eee; aspect-ratio: 1 / 1; }
+  #app-root .mtz-pics { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: #eee; aspect-ratio: 2 / 1.25; }
   #app-root .mtz-card.hot .mtz-pics { grid-template-columns: repeat(4, 1fr); aspect-ratio: 4 / 1.25; }
   #app-root .mtz-pics img { width: 100%; height: 100%; object-fit: cover; display: block; background: #f3f3f3; }
   #app-root .mtz-lab { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 9px 10px; }
@@ -3270,7 +3270,7 @@ async function renderPublicSite(root) {
       if (!on || !G.length) { if (box) box.remove(); return; }
       if (!box) { box = document.createElement("section"); box.id = "mtz"; box.className = "hotz fnz mtz"; box.addEventListener("click", (e) => { const b = e.target.closest("[data-mt]"); if (b) openMtd(Number(b.dataset.mt)); }); tab.prepend(box); }
       const total = G.reduce((n, g) => n + g.items.length, 0);
-      const card = (g, i) => { const pics = g.items.slice(0, 4).map((p) => safeImg(p.img)).filter(Boolean); const hot = /쿠폰/.test(g.cat);
+      const card = (g, i) => { const hot = /쿠폰/.test(g.cat); const pics = g.items.slice(0, hot ? 4 : 2).map((p) => safeImg(p.img)).filter(Boolean);
         return `<button type="button" class="mtz-card${hot ? " hot" : ""}" data-mt="${i}"><div class="mtz-pics">${pics.map((u) => `<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer">`).join("")}</div><div class="mtz-lab"><b>${esc(g.cat.replace(/^\S+\s/, ""))}</b><span>${g.items.length}개 보기 →</span></div></button>`; };
       box.innerHTML = `<div class="hotz-head"><p class="hotz-title">🖤 무탠다드 데이 · <em class="plz-em">꿀템</em></p><button type="button" class="mtz-all" data-mt="0">전체보기 ${total} →</button></div>
         <p class="mtz-sub">${esc(M.sub || "")}</p>
