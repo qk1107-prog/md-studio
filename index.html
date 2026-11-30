@@ -3244,7 +3244,7 @@ async function renderPublicSite(root) {
       const sel = Math.min(STZ_SEL, G.length - 1);
       box.innerHTML = `<div class="hotz-head"><p class="hotz-title">📲 블프 스토리 <em class="plz-em">추천 꿀템</em></p><small>블프 동안 인스타 스토리로 추천한 제품이에요</small></div><div class="hotz-bar"><i></i></div>
         <div class="opz-tabs">${G.map((g, i) => `<button type="button" data-st="${i}" class="${i === sel ? "on" : ""}">${esc(g.cat)}<i>${g.items.length}</i></button>`).join("")}</div>
-        <div class="bf-grid">${G[sel].items.map((p) => itemCard(Object.assign({}, p, { tag: discPct(p) ? "-" + discPct(p) + "%" : "" }), 0)).join("")}</div>`;
+        <div class="bf-grid">${G[sel].items.map((p) => itemCard(Object.assign({}, p, { tag: discPct(p) ? "-" + discPct(p) + "%" : "", comment: "" }), 0)).join("")}</div>`;
     }
     // ---------- 무탠다드 데이 (main.bf.mtd = {on, from, until, title, sub, info[], cats:[{cat, note, items:[{brand,name,link,img,price,sale,cpn}]}]}) ----------
     let MTD_SEL = 0;
