@@ -831,6 +831,10 @@
   }
   #app-root .ep-onepick-comment { font-size: 14px; font-weight: 600; margin: 9px 0 0; line-height: 1.5; }
   #app-root .ep-sec.is-pick .ep-prod { box-shadow: 0 0 0 1.5px var(--fg); }
+  #app-root .mtz-info { list-style: none; margin: 8px 16px 10px; padding: 10px 12px; background: #f4f4f2; border-radius: 10px; font-size: 11.5px; line-height: 1.6; color: #333; }
+  #app-root .mtz-info li::before { content: "· "; color: #999; }
+  #app-root .mtz-note { margin: 4px 16px 8px; font-size: 11px; color: var(--fg-muted); line-height: 1.5; word-break: keep-all; }
+  #app-root .mtz-foot { margin: 8px 16px 0; font-size: 11px; color: var(--fg-muted); text-align: center; }
   #app-root .ep-cpnote { font-size: 11px; color: var(--fg-muted); line-height: 1.55; margin: 10px auto 0; max-width: 320px; word-break: keep-all; }
   #app-root .ep-note { font-size: 11px; color: var(--fg-muted); text-align: center; margin: 34px 0 0; line-height: 1.6; }
   #app-root .ep-loading { text-align: center; color: var(--fg-muted); font-size: 13px; padding: 40px 0; }
@@ -3226,6 +3230,37 @@ async function renderPublicSite(root) {
         <div class="opz-tabs">${G.map((g, i) => `<button type="button" data-st="${i}" class="${i === sel ? "on" : ""}">${esc(g.cat)}<i>${g.items.length}</i></button>`).join("")}</div>
         <div class="bf-grid">${G[sel].items.map((p) => itemCard(Object.assign({}, p, { tag: discPct(p) ? "-" + discPct(p) + "%" : "" }), 0)).join("")}</div>`;
     }
+    // ---------- 무탠다드 데이 (main.bf.mtd = {on, from, until, title, sub, info[], cats:[{cat, note, items:[{brand,name,link,img,price,sale,cpn}]}]}) ----------
+    let MTD_SEL = 0;
+    function mtdCard(p) {
+      const link = safeUrl(p.link) || "#", img = safeImg(p.img);
+      const nor = Number(p.price) || 0, sale = Number(p.sale) || 0, c = Number(p.cpn) || 0;
+      const best = c && c < sale ? c : sale;
+      const pct = nor > best ? Math.round((1 - best / nor) * 100) : 0;
+      return `<a class="bf-item" href="${esc(link)}" target="_blank" rel="noopener">
+        <div class="im">${img ? `<img src="${esc(img)}" loading="lazy" alt="" referrerpolicy="no-referrer">` : ""}${pct ? `<span class="tg">-${pct}%</span>` : ""}</div>
+        <p class="br">${esc(p.brand)}</p>
+        <p class="nm">${esc(p.name)}</p>
+        ${sale ? `${nor > sale ? `<p class="pt"><s>${esc(won(nor))}</s></p>` : ""}<p class="pr">${nor > sale ? `<i>${Math.round((1 - sale / nor) * 100)}%</i>` : ""}${esc(won(sale))}</p>${c && c < sale ? `<p class="preal">쿠폰 적용 시 ${esc(won(c))}</p>` : ""}` : ""}
+        ${p.comment ? `<p class="cm">${esc(p.comment)}</p>` : ""}
+      </a>`;
+    }
+    function renderMtd() {
+      const M = BFD.mtd || {}; const tab = root.querySelector("#tab-bf"); if (!tab) return;
+      const now = Date.now();
+      const on = /[?&]awards=1/.test(location.search) || (M.on && (!M.from || now >= new Date(M.from).getTime()) && (!M.until || now < new Date(M.until).getTime()));
+      const G = (M.cats || []).filter((g) => (g.items || []).length);
+      let box = root.querySelector("#mtz");
+      if (!on || !G.length) { if (box) box.remove(); return; }
+      if (!box) { box = document.createElement("section"); box.id = "mtz"; box.className = "hotz fnz mtz"; box.addEventListener("click", (e) => { const b = e.target.closest("[data-mt]"); if (b) { MTD_SEL = Number(b.dataset.mt); renderMtd(); } }); tab.prepend(box); }
+      const sel = Math.min(MTD_SEL, G.length - 1), g = G[sel];
+      box.innerHTML = `<div class="hotz-head"><p class="hotz-title">🖤 ${esc(M.title || "무탠다드 데이")} · <em class="plz-em">꿀템</em></p>${M.sub ? `<small>${esc(M.sub)}</small>` : ""}</div><div class="hotz-bar"><i></i></div>
+        ${(M.info || []).length ? `<ul class="mtz-info">${M.info.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+        <div class="opz-tabs">${G.map((x, i) => `<button type="button" data-mt="${i}" class="${i === sel ? "on" : ""}">${esc(x.cat)}<i>${x.items.length}</i></button>`).join("")}</div>
+        ${g.note ? `<p class="mtz-note">${esc(g.note)}</p>` : ""}
+        <div class="bf-grid">${g.items.map(mtdCard).join("")}</div>
+        <p class="mtz-foot">가격·쿠폰은 무신사에서 꼭 확인하세요</p>`;
+    }
     const FN_SEL = { sold: 0, pop: 0 };
     function renderFinal() {
       const F = BFD.final || {}; const tab = root.querySelector("#tab-bf"); if (!tab) return;
@@ -3317,10 +3352,10 @@ async function renderPublicSite(root) {
       // 블프 칸이 다시 그려지면 새로 생긴 것만 남기고 예전에 옮겨둔 건 지움
       const one = (sel) => { const L = [...root.querySelectorAll("#tab-bf " + sel)]; if (L.length < 2) return L[0] || null; const z = L.find((x) => x.closest(".bf-zone")) || L[L.length - 1]; L.forEach((x) => { if (x !== z) x.remove(); }); return z; };
       const lvTop = (() => { try { const nw = nowFn(); return kp(nw).h >= 18 && !!q("#lvz"); } catch (e) { return false; } })();
-      [q("#dz"), q("section.aw"), q("#cpz"), q("#fnz-sold"), q("#fnz-pop"), q("#stz"), q("#rdz"), q("#opz"), one("#bf-mycart"), one("#bf-pad"), q("#tsz"), q("#lvz"), one(".bf-alerts"), one("#bf-best")].forEach((el) => {
+      [q("#mtz"), q("#dz"), q("section.aw"), q("#cpz"), q("#fnz-sold"), q("#fnz-pop"), q("#stz"), q("#rdz"), q("#opz"), one("#bf-mycart"), one("#bf-pad"), q("#tsz"), q("#lvz"), one(".bf-alerts"), one("#bf-best")].forEach((el) => {
         if (!el) return;
         // 원래 블프 칸 안에서 클릭을 받던 칸은 옮긴 뒤에도 클릭되게
-        if (window.__bfZoneClick && !el.__bound && el.id !== "opz" && el.id !== "lvz" && el.id !== "rdz" && el.id !== "cpz" && el.id !== "tsz" && el.id !== "hotz" && el.id !== "plz" && el.id !== "fnz-sold" && el.id !== "fnz-pop" && el.id !== "dz" && el.id !== "stz" && !el.classList.contains("aw")) { el.__bound = true; el.addEventListener("click", window.__bfZoneClick); }
+        if (window.__bfZoneClick && !el.__bound && el.id !== "opz" && el.id !== "lvz" && el.id !== "rdz" && el.id !== "cpz" && el.id !== "tsz" && el.id !== "hotz" && el.id !== "plz" && el.id !== "fnz-sold" && el.id !== "fnz-pop" && el.id !== "dz" && el.id !== "stz" && el.id !== "mtz" && !el.classList.contains("aw")) { el.__bound = true; el.addEventListener("click", window.__bfZoneClick); }
         if (ref) { if (ref.nextSibling !== el) ref.after(el); } else if (tab.firstChild !== el) tab.prepend(el);
         ref = el;
       });
@@ -3422,7 +3457,7 @@ async function renderPublicSite(root) {
       top.replaceChildren(card);
     }
     function render() {
-      setTimeout(() => { try { renderLv(); } catch (e) {} try { renderRd(); } catch (e) {} renderTs(); renderHot(); try { renderPlan(); } catch (e) {} try { renderFinal(); } catch (e) {} try { renderStory(); } catch (e) {} try { renderR1(); } catch (e) {} try { orderBF(); } catch (e) {} }, 0);
+      setTimeout(() => { try { renderLv(); } catch (e) {} try { renderRd(); } catch (e) {} renderTs(); renderHot(); try { renderPlan(); } catch (e) {} try { renderFinal(); } catch (e) {} try { renderStory(); } catch (e) {} try { renderMtd(); } catch (e) {} try { renderR1(); } catch (e) {} try { orderBF(); } catch (e) {} }, 0);
       // 페이지를 열어둔 채로 있어도 보고방(매시 정각)·이 방(매시 25분) 업데이트가 바로 보이게 3분마다 다시 받기
       if (!window.__tsPoll) window.__tsPoll = setInterval(() => {
         if (document.hidden) return;
