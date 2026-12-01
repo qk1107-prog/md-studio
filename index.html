@@ -2587,6 +2587,13 @@ async function renderPublicSite(root) {
       </div>
       <hr class="head-divider">
     </header>
+    <nav class="tabs">
+      ${BF_ON ? `<button data-g="bf">무진장 블프</button>` : ""}
+      <button data-g="outfits" class="active">실착</button>
+      <button data-g="reels">릴스 꿀템</button>
+      <button data-g="age">나이대별<i class="nv-dot"></i></button>
+      <button data-g="pack">코디 팩<i class="nv-dot"></i></button>
+    </nav>
     ${LF_HTML}
     ${QNA_ON ? `
     <div class="qna-top" id="qna-top">
@@ -2622,13 +2629,6 @@ async function renderPublicSite(root) {
     </div>
 
 
-    <nav class="tabs">
-      ${BF_ON ? `<button data-g="bf">무진장 블프</button>` : ""}
-      <button data-g="outfits" class="active">실착</button>
-      <button data-g="reels">릴스 꿀템</button>
-      <button data-g="age">나이대별<i class="nv-dot"></i></button>
-      <button data-g="pack">코디 팩<i class="nv-dot"></i></button>
-    </nav>
 
     <section class="cpz" id="cpz" hidden></section>
     ${AWARDS ? `<section class="aw${AW_TEASER ? " is-teaser" : ""}" aria-label="${esc(AWARDS.title || "주인장 베스트 픽")}">
@@ -4015,7 +4015,7 @@ async function renderPublicSite(root) {
       const y = anchor.getBoundingClientRect().top + window.scrollY - navH - 6;
       if (Math.abs(window.scrollY - y) > 8) window.scrollTo({ top: y, behavior: "smooth" });
   };
-  buttons.forEach((btn, gi) => btn.addEventListener("click", () => goGroup(gi)));
+  buttons.forEach((btn, gi) => btn.addEventListener("click", () => { goGroup(gi); try { const sb = root.querySelector("#subbar"), vp = root.querySelector("#tab-viewport"); const t = (sb && !sb.hidden ? sb : vp); const nav = root.querySelector("nav.tabs"); if (t) { const y = t.getBoundingClientRect().top + window.scrollY - (nav ? nav.offsetHeight : 0) - 6; if (Math.abs(window.scrollY - y) > 40) window.scrollTo({ top: y, behavior: "smooth" }); } } catch (e) {} }));
   // 블프 탭 안 바로가기 (나이대별·코디 팩)
   (function () {
     const bfSec = root.querySelector("#tab-bf"); if (!bfSec) return;
