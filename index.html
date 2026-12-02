@@ -3656,8 +3656,7 @@ async function renderPublicSite(root) {
     return `
       <div class="look-group">
         ${g && outfitGroups.length > 1 ? `<p class="look-group-title">${esc(g)}</p>` : ""}
-        ${g === "DAILY" ? `<p class="look-group-note">데일리는 무신사 블프 전까지 모두 업데이트됩니다</p>` : ""}
-        <div class="look-grid-wrap${list.length > LOOK_MAX ? " has-more" : ""}">
+                <div class="look-grid-wrap${list.length > LOOK_MAX ? " has-more" : ""}">
           <div class="look-grid">${list.slice(0, LOOK_MAX).map(lookCell).join("")}</div>
           ${list.length > LOOK_MAX ? `<button type="button" class="look-more look-more-over" data-group="${esc(g || "")}">더보기 +${list.length - LOOK_MAX}</button>` : ""}
         </div>
@@ -3670,6 +3669,53 @@ async function renderPublicSite(root) {
     const outfit = card && outfits.find((o) => String(o.id) === card.dataset.outfitId);
     if (outfit) openOutfitModal(outfit);
   });
+
+  // ---------- 무진장 인기템 카테고리별 추천 (main.best = {on, icon, title, sub, cats:[{cat, note, items:[{img,link,brand,name,price,sale,cpn}]}]}) ----------
+  (() => {
+    const M = (ADMIN && ADMIN.best) || {};
+    const G = (M.cats || []).map((g) => Object.assign({}, g, { items: (g.items || []).filter((p) => p && safeUrl(p.link)) })).filter((g) => g.items.length);
+    const tab = root.querySelector("#tab-outfits");
+    if (!M.on || !G.length || !tab) return;
+    const W = (n) => Number(n || 0).toLocaleString("ko-KR") + "원";
+    const short = (c) => String(c || "").replace(/^\S+\s/, "");
+    const item = (p) => {
+      const link = safeUrl(p.link) || "#", img = safeImg(p.img);
+      const nor = Number(p.price) || 0, sale = Number(p.sale) || 0, c = Number(p.cpn) || 0;
+      return `<a class="bf-item" href="${esc(link)}" target="_blank" rel="noopener">
+        <div class="im">${img ? `<img src="${esc(img)}" loading="lazy" alt="" referrerpolicy="no-referrer">` : ""}</div>
+        <p class="br">${esc(p.brand)}</p>
+        <p class="nm">${esc(p.name)}</p>
+        ${sale ? `${nor > sale ? `<p class="pt"><s>${esc(W(nor))}</s></p>` : ""}<p class="pr">${nor > sale ? `<i>${Math.round((1 - sale / nor) * 100)}%</i>` : ""}${esc(W(sale))}</p>${c && c < sale ? `<p class="preal">쿠폰 적용 시 ${esc(W(c))}</p>` : ""}` : ""}
+      </a>`;
+    };
+    const total = G.reduce((n, g) => n + g.items.length, 0);
+    const box = document.createElement("section"); box.id = "bsz"; box.className = "hotz fnz mtz";
+    box.innerHTML = `<div class="hotz-head"><p class="hotz-title">${esc(M.icon || "🏆")} ${esc(M.title || "무진장 인기템")}</p><button type="button" class="mtz-all" data-bs="0">전체보기 ${total} →</button></div>
+      ${M.sub ? `<p class="mtz-sub">${esc(M.sub)}</p>` : ""}
+      <div class="mtz-cards">${G.map((g, i) => { const pics = g.items.slice(0, 2).map((p) => safeImg(p.img)).filter(Boolean); return `<button type="button" class="mtz-card" data-bs="${i}"><div class="mtz-pics">${pics.map((u) => `<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer">`).join("")}</div><div class="mtz-lab"><b>${esc(short(g.cat))}</b><span>${g.items.length}개 보기 →</span></div></button>`; }).join("")}</div>`;
+    tab.prepend(box);
+    const openBest = (start) => {
+      const old = root.querySelector("#bs-page"); if (old) old.remove();
+      const pg = document.createElement("div"); pg.id = "bs-page"; pg.className = "feed-backdrop ep-detail";
+      pg.innerHTML = `<div class="ep-sticky"><div class="feed-header"><button class="back-link" data-bsx aria-label="뒤로가기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14l-4-4 4-4"/><path d="M5 10h9a5 5 0 0 1 0 10h-3"/></svg></button><p class="feed-title">${esc(M.title || "무진장 인기템")}</p></div>
+        <div class="mtp-jump">${G.map((g, i) => `<button type="button" data-bj="${i}">${esc(short(g.cat))}</button>`).join("")}</div></div>
+        <div class="ep-wrap">
+          <div class="ep-hero"><h1 class="ep-hero-title">${esc(M.icon || "🏆")} ${esc(M.title || "무진장 인기템")}</h1>${M.sub ? `<p class="r1-sub">${esc(M.sub)}</p>` : ""}</div>
+          ${G.map((g, i) => `<section class="mtp-sec" id="bsp-${i}"><h2 class="mtp-h">${esc(g.cat)} <i>${g.items.length}</i></h2>${g.note ? `<p class="mtz-note">${esc(g.note)}</p>` : ""}<div class="opz-grid">${g.items.map(item).join("")}</div></section>`).join("")}
+          <p class="ep-note">가격·쿠폰은 무신사에서 꼭 확인해 주세요.<br>이 페이지의 링크로 구매하시면 광만두가 일정 수수료를 받을 수 있어요.</p>
+        </div>`;
+      const jump = (i) => { const el = pg.querySelector("#bsp-" + i); const st = pg.querySelector(".ep-sticky"); if (el) pg.scrollTop = el.offsetTop - (st ? st.offsetHeight : 0) - 6; };
+      pg.addEventListener("click", (e) => { if (e.target.closest("[data-bsx]")) { history.back(); return; } const j = e.target.closest("[data-bj]"); if (j) jump(Number(j.dataset.bj)); });
+      root.appendChild(pg); document.body.style.overflow = "hidden";
+      try { animateOverlayIn(pg); } catch (e) {}
+      if (start) setTimeout(() => jump(start), 30);
+      if (location.hash !== "#best") history.pushState({ bs: 1 }, "", "#best");
+      const onPop = () => { pg.remove(); document.body.style.overflow = ""; window.removeEventListener("popstate", onPop); };
+      window.addEventListener("popstate", onPop);
+    };
+    box.addEventListener("click", (e) => { const b = e.target.closest("[data-bs]"); if (b) openBest(Number(b.dataset.bs)); });
+    if (location.hash === "#best") setTimeout(() => openBest(0), 200);
+  })();
 
   // ---------- 꿀템 스토리 / 카테고리 꿀템 ----------
   (() => {
