@@ -3387,7 +3387,7 @@ async function renderPublicSite(root) {
       // 블프 칸이 다시 그려지면 새로 생긴 것만 남기고 예전에 옮겨둔 건 지움
       const one = (sel) => { const L = [...root.querySelectorAll("#tab-bf " + sel)]; if (L.length < 2) return L[0] || null; const z = L.find((x) => x.closest(".bf-zone")) || L[L.length - 1]; L.forEach((x) => { if (x !== z) x.remove(); }); return z; };
       const lvTop = (() => { try { const nw = nowFn(); return kp(nw).h >= 18 && !!q("#lvz"); } catch (e) { return false; } })();
-      [q("#mtz"), q("#dz"), q("section.aw"), q("#cpz"), q("#fnz-sold"), q("#fnz-pop"), q("#stz"), q("#rdz"), q("#opz"), one("#bf-mycart"), one("#bf-pad"), q("#tsz"), q("#lvz"), one(".bf-alerts"), one("#bf-best")].forEach((el) => {
+      [q("#mtz"), one("#bf-mycart"), q("#dz"), q("section.aw"), q("#cpz"), q("#fnz-sold"), q("#fnz-pop"), q("#stz"), q("#rdz"), q("#opz"), one("#bf-pad"), q("#tsz"), q("#lvz"), one(".bf-alerts"), one("#bf-best")].forEach((el) => {
         if (!el) return;
         // 원래 블프 칸 안에서 클릭을 받던 칸은 옮긴 뒤에도 클릭되게
         if (window.__bfZoneClick && !el.__bound && el.id !== "opz" && el.id !== "lvz" && el.id !== "rdz" && el.id !== "cpz" && el.id !== "tsz" && el.id !== "hotz" && el.id !== "plz" && el.id !== "fnz-sold" && el.id !== "fnz-pop" && el.id !== "dz" && el.id !== "stz" && el.id !== "mtz" && !el.classList.contains("aw")) { el.__bound = true; el.addEventListener("click", window.__bfZoneClick); }
