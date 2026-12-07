@@ -833,6 +833,13 @@
   #app-root .ep-sec.is-pick .ep-prod { box-shadow: 0 0 0 1.5px var(--fg); }
   #app-root .mtz-sub { margin: 2px 16px 10px; font-size: 11.5px; color: var(--fg-muted); }
   #app-root .mtz-all { margin-left: auto; background: none; border: 0; font-size: 12px; font-weight: 800; color: var(--fg); cursor: pointer; padding: 0; }
+  #app-root .sale-hero { margin: 4px 16px 22px; padding: 18px 16px 16px; border-radius: 14px; background: #141312; color: #fff; }
+  #app-root .sale-hero em { display: inline-block; font-style: normal; font-size: 10.5px; font-weight: 900; background: #ff3d3f; padding: 3px 8px 2px; border-radius: 999px; margin-bottom: 8px; }
+  #app-root .sale-hero b { display: block; font-size: 24px; font-weight: 900; color: #ff4b4b; margin-bottom: 6px; }
+  #app-root .sale-hero p { margin: 0; font-size: 12.5px; color: #ddd; line-height: 1.5; }
+  #app-root .sale-d { margin: -4px 16px 8px; font-size: 11.5px; color: #888; }
+  #app-root .sale-was { margin: 3px 0 0; font-size: 10.5px; color: #999; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #app-root .sale-was s { color: #aaa; }
   #app-root .hny-ban { display: block; margin: 0 16px 20px; padding: 16px 16px 14px; border-radius: 14px; background: #141312; color: #fff; text-decoration: none; position: relative; }
   #app-root .hny-ban em { display: inline-block; font-style: normal; font-size: 10.5px; font-weight: 900; background: #ff3d3f; color: #fff; padding: 3px 7px 2px; border-radius: 999px; margin-bottom: 8px; }
   #app-root .hny-ban b { display: block; font-size: 19px; font-weight: 900; color: #ff4b4b; margin-bottom: 4px; }
@@ -2566,6 +2573,9 @@ async function renderPublicSite(root) {
     return Date.now() < BF_UNLOCK_AT; // 공개 전에는 잠금(흐림) 상태로 탭 노출
   })();
   // 11/20(금) 오후 7시(KST) 전까지는 흐리게 잠금. 시안(?bf=pre|live)·관리자 bf.on 은 잠금 없음
+  const SALE = (ADMIN && ADMIN.saleTab) || {};
+  const SALE_COL = SALE.on ? (((ADMIN && ADMIN.cols) || {})[SALE.col] || null) : null;
+  const SALE_ON = !!(SALE_COL && (SALE_COL.items || []).length && (!SALE.until || Date.now() < Date.parse(SALE.until)));
   const HONEY = (ADMIN && ADMIN.honey) || {};
   const HONEY_ON = !!(HONEY.on && (HONEY.cats || []).some((c) => (c.items || []).length));
   // 롱폼 영상 (상단 작게) — site_data main.longform = {url, title, on}
@@ -2610,6 +2620,7 @@ async function renderPublicSite(root) {
     </header>
     <nav class="tabs">
       ${BF_ON ? `<button data-g="bf">무진장 블프</button>` : ""}
+      ${SALE_ON ? `<button data-g="sale">${esc(SALE.label || "세일")}</button>` : ""}
       ${HONEY_ON ? `<button data-g="honey">꿀템</button>` : ""}
       <button data-g="outfits" class="active">실착</button>
       <button data-g="reels">릴스 꿀템</button>
@@ -2677,6 +2688,7 @@ async function renderPublicSite(root) {
     <div class="wrap" id="tab-viewport">
       <div class="tab-slider" id="tab-slider">
       ${BF_ON ? `<section id="tab-bf" class="section${BF_LOCKED ? " is-locked" : ""}"><div class="bf-zone" id="bf-zone"></div>${BF_LOCKED ? `<div class="bf-lock" id="bf-lock"><div class="bf-lock-card"><div class="bf-lock-ic">🔒</div><div class="bf-lock-k">무진장 블프 쿠폰·특가·꿀템 총정리</div><div class="bf-lock-t">11월 20일(금) 오후 7시 공개</div><div class="bf-lock-cd"></div><div class="bf-lock-s">공개되면 이 탭에서 가장 빠르게 볼 수 있어요</div></div><div class="bf-lock-card"><div class="bf-lock-ic">🔒</div><div class="bf-lock-k">무진장 블프 쿠폰·특가·꿀템 총정리</div><div class="bf-lock-t">11월 20일(금) 오후 7시 공개</div><div class="bf-lock-cd"></div><div class="bf-lock-s">공개되면 이 탭에서 가장 빠르게 볼 수 있어요</div></div></div>` : ""}</section>` : ""}
+      ${SALE_ON ? `<section id="tab-sale" class="section"><div id="sale-box"></div></section>` : ""}
       ${HONEY_ON ? `<section id="tab-honey" class="section"><div class="look-head"><p class="section-title">꿀템</p><p class="look-hint">카테고리별로 옆으로 넘겨보고, 전체보기로 한 번에 볼 수 있어요</p></div>${(HONEY.banner || {}).on && /^#[a-z]{2,4}=[\w-]+$/.test(HONEY.banner.href || "") ? `<a class="hny-ban" href="${esc(HONEY.banner.href)}"><em>${esc(HONEY.banner.tag || "NOW")}</em><b>${esc(HONEY.banner.title || "")}</b><span>${esc(HONEY.banner.sub || "")}</span><i>보러가기 →</i></a>` : ""}<div id="honey-list"></div></section>` : ""}
       <section id="tab-outfits" class="section">
         <div class="look-head">
@@ -3740,6 +3752,20 @@ async function renderPublicSite(root) {
     if (location.hash === "#best") setTimeout(() => openBest(0), 200);
   })();
 
+  // ---------- 세일 탭 (main.saleTab = {on, col, label, until} → main.cols[col] 내용을 탭에 바로 펼침) ----------
+  (() => {
+    const box = root.querySelector("#sale-box");
+    if (!SALE_ON || !box) return;
+    const o = SALE_COL;
+    const W = (n) => Number(n || 0).toLocaleString("ko-KR") + "원";
+    const card = (x) => { const img = safeImg(x.img), link = curl(x.link), pr = Number(x.price) || 0, c = Number(x.cpn) || 0;
+      return `<a class="hny-p" href="${esc(link || "#")}" target="_blank" rel="noopener"><div class="hny-img">${img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : ""}</div><p class="hny-b">${esc(x.brand)}</p><p class="hny-n">${esc(x.name)}</p>${pr > c ? `<p class="sale-was">${esc(x.pl || "")} <s>${esc(W(pr))}</s></p>` : `<p class="sale-was">${esc(x.pl || "")}</p>`}<p class="hny-pr">${x.rate ? `<i>-${esc(x.rate)}%</i>` : ""}${esc(W(c))}</p></a>`; };
+    const secs = (o.secs || []).map((sc) => ({ sc, L: (o.items || []).filter((x) => x.s === sc.k && curl(x.link)) })).filter((g) => g.L.length);
+    box.innerHTML = `<div class="sale-hero">${SALE.tag ? `<em>${esc(SALE.tag)}</em>` : ""}<b>${esc(o.hero || o.title || "")}</b><p>${esc(o.sub || "")}</p></div>
+      ${secs.map(({ sc, L }) => `<div class="hny-row"><div class="hny-h"><b>${esc(sc.t)}<small>${L.length}</small></b><a class="hny-more" href="#cl=${esc(SALE.col)}">전체보기 →</a></div>${sc.d ? `<p class="sale-d">${esc(sc.d)}</p>` : ""}<div class="hny-scroll">${L.slice(0, 20).map(card).join("")}</div></div>`).join("")}
+      <p class="ep-note">${esc(o.note || "")}<br>이 페이지의 링크로 구매하시면 광만두가 일정 수수료를 받을 수 있어요.</p>`;
+  })();
+
   // ---------- 꿀템 탭 (main.honey = {on, cats:[{cat, items:[{i,img,link,brand,name,price,sale,cpn}]}]}) — 세부 카테고리별 가로 줄 + 전체보기 ----------
   (() => {
     const box = root.querySelector("#honey-list");
@@ -4013,10 +4039,11 @@ async function renderPublicSite(root) {
   })();
 
   // ---------- 탭 ----------
-  const TAB_ORDER = [BF_ON ? "bf" : "", HONEY_ON ? "honey" : "", "outfits", "stories", "picks", QNA_ON ? "qna" : "", BR_ON ? "brands" : "", "cats", "mood", "starter", "levelup"].filter(Boolean);
+  const TAB_ORDER = [BF_ON ? "bf" : "", SALE_ON ? "sale" : "", HONEY_ON ? "honey" : "", "outfits", "stories", "picks", QNA_ON ? "qna" : "", BR_ON ? "brands" : "", "cats", "mood", "starter", "levelup"].filter(Boolean);
   // 메뉴 5개로 묶기: 탭 화면(섹션)은 그대로 두고, 메뉴 버튼만 묶음 단위로 + 묶음 안에서는 위쪽 선택 바로 이동
   const GROUPS = [
     BF_ON ? { key: "bf", subs: [["bf", ""]] } : null,
+    SALE_ON ? { key: "sale", subs: [["sale", ""]] } : null,
     HONEY_ON ? { key: "honey", subs: [["honey", ""]] } : null,
     { key: "outfits", subs: [["outfits", ""]] },
     { key: "reels", subs: [["stories", "🎬 릴스 꿀템"], ["picks", "🏷️ 추천 브랜드"], QNA_ON ? ["qna", "💬 무물"] : null].filter(Boolean) },
@@ -4171,6 +4198,7 @@ async function renderPublicSite(root) {
     : (location.hash.startsWith("#br=") && TAB_ORDER.includes("brands")) ? TAB_ORDER.indexOf("brands")
     : BF_ON ? 0
     : location.hash.startsWith("#hy=") && HONEY_ON ? TAB_ORDER.indexOf("honey")
+    : SALE_ON ? TAB_ORDER.indexOf("sale")
     : HONEY_ON ? TAB_ORDER.indexOf("honey")
     : (savedUI.tabKey && TAB_ORDER.includes(savedUI.tabKey)) ? TAB_ORDER.indexOf(savedUI.tabKey) : 0;
   setActive(startTab, { instant: true });
