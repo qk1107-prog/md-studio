@@ -2620,7 +2620,7 @@ async function renderPublicSite(root) {
     </header>
     <nav class="tabs">
       ${BF_ON ? `<button data-g="bf">무진장 블프</button>` : ""}
-      ${SALE_ON ? `<button data-g="sale">${esc(SALE.label || "세일")}</button>` : ""}
+      ${SALE_ON ? `<button data-g="sale">${esc(SALE.label || "세일")}<i class="nv-sale">${esc(SALE.badge || "SALE")}</i></button>` : ""}
       ${HONEY_ON ? `<button data-g="honey">꿀템</button>` : ""}
       <button data-g="outfits" class="active">실착</button>
       <button data-g="reels">릴스 꿀템</button>
@@ -4357,6 +4357,8 @@ renderPublicSite(ROOT_EL);
 #app-root nav.tabs button { flex: 1 1 auto; position: relative; padding: 10px 4px; font-size: 13.5px; text-align: center; transition: background .2s, color .2s, border-color .2s; }
 #app-root nav.tabs button.active { animation: navPop .34s cubic-bezier(.3, 1.6, .5, 1); }
 @keyframes navPop { 0% { transform: scale(.9); } 100% { transform: scale(1); } }
+#app-root .nv-sale { position: absolute; top: -8px; right: -6px; font-style: normal; font-size: 9.5px; font-weight: 900; letter-spacing: .02em; line-height: 1; color: #fff; background: #ff3d3f; padding: 3px 5px 2px; border-radius: 999px; box-shadow: 0 0 0 2px #fff; animation: saleBob 1.4s ease-in-out infinite; }
+@keyframes saleBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
 #app-root .nv-dot { position: absolute; top: -3px; right: -2px; width: 8px; height: 8px; border-radius: 50%; background: #ff3d3f; }
 #app-root .nv-dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #ff3d3f; animation: nvPing 1.6s ease-out infinite; }
 @keyframes nvPing { to { transform: scale(2.8); opacity: 0; } }
