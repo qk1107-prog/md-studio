@@ -3789,7 +3789,13 @@ async function renderPublicSite(root) {
       return `<a class="hny-p" href="${esc(safeUrl(p.link))}" target="_blank" rel="noopener"><div class="hny-img">${img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : ""}</div><p class="hny-b">${esc(p.brand)}</p><p class="hny-n">${esc(p.name)}</p>${f ? `<p class="hny-pr">${r ? `<i>${r}%</i>` : ""}${esc(W(f))}</p>` : ""}</a>`; };
     const big = (p) => { const img = safeImg(p.img), f = fin(p), r = pct(p), n = Number(p.price) || 0, c = Number(p.cpn) || 0, s = Number(p.sale) || 0;
       return `<a class="bf-item" href="${esc(safeUrl(p.link))}" target="_blank" rel="noopener"><div class="im">${img ? `<img src="${esc(img)}" loading="lazy" alt="" referrerpolicy="no-referrer">` : ""}</div><p class="br">${esc(p.brand)}</p><p class="nm">${esc(p.name)}</p>${f ? `${n > f ? `<p class="pt"><s>${esc(W(n))}</s></p>` : ""}<p class="pr">${r ? `<i>${r}%</i>` : ""}${esc(W(f))}</p>${c && c < s ? `<p class="preal">쿠폰 적용가</p>` : ""}` : ""}</a>`; };
-    box.innerHTML = G.map((g, i) => `<div class="hny-row"><div class="hny-h"><b>${esc(g.cat)}<small>${g.items.length}</small></b><button type="button" class="hny-more" data-hy="${i}">전체보기 →</button></div><div class="hny-scroll">${g.items.slice(0, 15).map(small).join("")}</div></div>`).join("");
+    const grpOf = (c) => /^🧥/.test(c) ? "outer" : /^👕/.test(c) ? "top" : /^👖/.test(c) ? "bottom" : /^👟/.test(c) ? "kicks" : /^💄/.test(c) ? "beauty" : "acc";
+    const HC = [["outer", "아우터"], ["top", "상의"], ["bottom", "바지"], ["kicks", "신발"], ["acc", "잡화"], ["beauty", "뷰티"]].filter(([k]) => G.some((g) => grpOf(g.cat) === k));
+    const rowH = (g, i) => `<div class="hny-row"><div class="hny-h"><b>${esc(g.cat)}<small>${g.items.length}</small></b><button type="button" class="hny-more" data-hy="${i}">전체보기 →</button></div><div class="hny-scroll">${g.items.slice(0, 15).map(small).join("")}</div></div>`;
+    box.innerHTML = `<div class="sale-chips">${HC.map(([k, t], i) => `<button type="button" data-hc="${k}" class="${i ? "" : "on"}">${esc(t)}</button>`).join("")}</div><div id="hny-rows"></div>`;
+    const showH = (k) => { const el = box.querySelector("#hny-rows"); el.innerHTML = G.map((g, i) => grpOf(g.cat) === k ? rowH(g, i) : "").join(""); box.querySelectorAll("[data-hc]").forEach((b) => b.classList.toggle("on", b.dataset.hc === k)); };
+    if (HC.length) showH(HC[0][0]);
+    box.addEventListener("click", (e) => { const b = e.target.closest("[data-hc]"); if (b) showH(b.dataset.hc); });
     const openHoney = (i) => {
       const g = G[i]; if (!g) return;
       const old = root.querySelector("#hny-page"); if (old) old.remove();
