@@ -833,6 +833,10 @@
   #app-root .ep-sec.is-pick .ep-prod { box-shadow: 0 0 0 1.5px var(--fg); }
   #app-root .mtz-sub { margin: 2px 16px 10px; font-size: 11.5px; color: var(--fg-muted); }
   #app-root .mtz-all { margin-left: auto; background: none; border: 0; font-size: 12px; font-weight: 800; color: var(--fg); cursor: pointer; padding: 0; }
+  #app-root .sale-chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px 16px 12px; margin: 0 0 6px; }
+  #app-root .sale-chips::-webkit-scrollbar { display: none; }
+  #app-root .sale-chips button { flex: 0 0 auto; border: 1px solid #ddd; background: #fff; color: #333; font-size: 13px; font-weight: 800; padding: 7px 14px; border-radius: 999px; cursor: pointer; }
+  #app-root .sale-chips button.on { background: #141312; border-color: #141312; color: #fff; }
   #app-root .sale-hero { margin: 4px 16px 22px; padding: 18px 16px 16px; border-radius: 14px; background: #141312; color: #fff; }
   #app-root .sale-hero em { display: inline-block; font-style: normal; font-size: 10.5px; font-weight: 900; background: #ff3d3f; padding: 3px 8px 2px; border-radius: 999px; margin-bottom: 8px; }
   #app-root .sale-hero b { display: block; font-size: 24px; font-weight: 900; color: #ff4b4b; margin-bottom: 6px; }
@@ -3761,9 +3765,16 @@ async function renderPublicSite(root) {
     const card = (x) => { const img = safeImg(x.img), link = curl(x.link), pr = Number(x.price) || 0, c = Number(x.cpn) || 0;
       return `<a class="hny-p" href="${esc(link || "#")}" target="_blank" rel="noopener"><div class="hny-img">${img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : ""}</div><p class="hny-b">${esc(x.brand)}</p><p class="hny-n">${esc(x.name)}</p>${pr > c ? `<p class="sale-was">${esc(x.pl || "")} <s>${esc(W(pr))}</s></p>` : `<p class="sale-was">${esc(x.pl || "")}</p>`}<p class="hny-pr">${x.rate ? `<i>-${esc(x.rate)}%</i>` : ""}${esc(W(c))}</p></a>`; };
     const secs = (o.secs || []).map((sc) => ({ sc, L: (o.items || []).filter((x) => x.s === sc.k && curl(x.link)) })).filter((g) => g.L.length);
+    const CATS = [["outer", "아우터"], ["top", "상의"], ["bottom", "바지"], ["kicks", "신발"], ["acc", "잡화"], ["beauty", "뷰티"]].filter(([c]) => secs.some((g) => g.sc.c === c));
+    const loose = secs.filter((g) => !g.sc.c);
+    const rowHtml = ({ sc, L }) => `<div class="hny-row"><div class="hny-h"><b>${esc(sc.t)}<small>${L.length}</small></b><a class="hny-more" href="#cl=${esc(SALE.col)}">전체보기 →</a></div>${sc.d ? `<p class="sale-d">${esc(sc.d)}</p>` : ""}<div class="hny-scroll">${L.slice(0, 20).map(card).join("")}</div></div>`;
     box.innerHTML = `<div class="sale-hero">${SALE.tag ? `<em>${esc(SALE.tag)}</em>` : ""}<b>${esc(o.hero || o.title || "")}</b><p>${esc(o.sub || "")}</p></div>
-      ${secs.map(({ sc, L }) => `<div class="hny-row"><div class="hny-h"><b>${esc(sc.t)}<small>${L.length}</small></b><a class="hny-more" href="#cl=${esc(SALE.col)}">전체보기 →</a></div>${sc.d ? `<p class="sale-d">${esc(sc.d)}</p>` : ""}<div class="hny-scroll">${L.slice(0, 20).map(card).join("")}</div></div>`).join("")}
+      ${CATS.length ? `<div class="sale-chips">${CATS.map(([c, t], i) => `<button type="button" data-sc="${c}" class="${i ? "" : "on"}">${esc(t)}</button>`).join("")}</div>` : ""}
+      <div id="sale-rows"></div>${loose.map(rowHtml).join("")}
       <p class="ep-note">${esc(o.note || "")}<br>이 페이지의 링크로 구매하시면 광만두가 일정 수수료를 받을 수 있어요.</p>`;
+    const show = (c) => { const el = box.querySelector("#sale-rows"); if (el) el.innerHTML = secs.filter((g) => g.sc.c === c).map(rowHtml).join(""); box.querySelectorAll("[data-sc]").forEach((b) => b.classList.toggle("on", b.dataset.sc === c)); };
+    if (CATS.length) show(CATS[0][0]);
+    box.addEventListener("click", (e) => { const b = e.target.closest("[data-sc]"); if (!b) return; show(b.dataset.sc); const ch = box.querySelector(".sale-chips"); const nav = root.querySelector("nav.tabs"); if (ch) { const y = ch.getBoundingClientRect().top + window.scrollY - (nav ? nav.offsetHeight : 0) - 6; if (window.scrollY > y) window.scrollTo({ top: y }); } });
   })();
 
   // ---------- 꿀템 탭 (main.honey = {on, cats:[{cat, items:[{i,img,link,brand,name,price,sale,cpn}]}]}) — 세부 카테고리별 가로 줄 + 전체보기 ----------
@@ -4761,6 +4772,7 @@ renderPublicSite(ROOT_EL);
 (function(){
   try{
     const qs=location.search, force=/[?&]wish=1/.test(qs);
+    if(!force) return; // 블프 끝나서 위시리스트 팝업 끔 (?wish=1 로만 볼 수 있음)
     if(!force){
       if(window.top!==window.self||/[?&]shot=1/.test(qs)) return;
       if(/^#cl=/.test(location.hash)) return; // DM으로 보내는 모아보기 주소에선 팝업 안 띄움
